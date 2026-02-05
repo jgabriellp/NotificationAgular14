@@ -1,0 +1,140 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200">
+  <!-- Header -->
+  <header class="bg-white shadow-sm border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-indigo-100 rounded-xl">
+            <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+              </path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-slate-800">Notificações</h1>
+            <p class="text-sm text-slate-500">
+              <span *ngIf="unreadCount > 0">{{ unreadCount }} não lida(s)</span>
+              <span *ngIf="unreadCount === 0">Todas lidas</span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          *ngIf="unreadCount > 0"
+          (click)="markAllAsRead()"
+          class="px-4 py-2 text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-lg transition-colors">
+          Marcar todas como lidas
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filtros -->
+  <div class="max-w-4xl mx-auto px-4 py-4">
+    <div class="flex gap-2">
+      <button
+        (click)="filter = 'all'"
+        [class]="filter === 'all'
+          ? 'px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white shadow-md'
+          : 'px-4 py-2 text-sm font-medium rounded-lg bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'">
+        Todas
+      </button>
+      <button
+        (click)="filter = 'unread'"
+        [class]="filter === 'unread'
+          ? 'px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white shadow-md'
+          : 'px-4 py-2 text-sm font-medium rounded-lg bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'">
+        Não lidas
+        <span *ngIf="unreadCount > 0" class="ml-1 px-2 py-0.5 text-xs rounded-full"
+          [class]="filter === 'unread' ? 'bg-indigo-500' : 'bg-indigo-100 text-indigo-600'">
+          {{ unreadCount }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="max-w-4xl mx-auto px-4 py-12 text-center">
+    <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-200 border-t-indigo-600"></div>
+    <p class="mt-4 text-slate-500">Carregando notificações...</p>
+  </div>
+
+  <!-- Lista de Notificações -->
+  <main *ngIf="!loading" class="max-w-4xl mx-auto px-4 pb-12">
+    <!-- Empty State -->
+    <div *ngIf="filteredNotifications.length === 0"
+      class="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center">
+      <div class="w-20 h-20 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4">
+        <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4">
+          </path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-700 mb-2">Nenhuma notificação</h3>
+      <p class="text-slate-500">{{ filter === 'unread' ? 'Você não tem notificações não lidas.' : 'Você não tem notificações.' }}</p>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="space-y-3">
+      <div
+        *ngFor="let notification of filteredNotifications"
+        (click)="!notification.isRead && markAsread(notification.id)"
+        class="group relative bg-white rounded-2xl shadow-sm border-l-4 overflow-hidden transition-all duration-200 hover:shadow-md cursor-pointer"
+        [class.border-indigo-400]="!notification.isRead"
+        [class.border-slate-200]="notification.isRead"
+        [class.opacity-60]="notification.isRead">
+
+        <div class="p-5">
+          <div class="flex items-start gap-4">
+            <!-- Ícone -->
+            <div class="flex-shrink-0 p-2.5 rounded-xl"
+              [class.bg-indigo-50]="!notification.isRead"
+              [class.bg-slate-100]="notification.isRead">
+              <svg class="w-6 h-6"
+                [class.text-indigo-500]="!notification.isRead"
+                [class.text-slate-400]="notification.isRead"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                </path>
+              </svg>
+            </div>
+
+            <!-- Conteúdo -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <h3 class="font-semibold text-slate-800 truncate">{{ notification.title }}</h3>
+                <span *ngIf="!notification.isRead" class="flex-shrink-0 w-2 h-2 bg-indigo-500 rounded-full"></span>
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed">{{ notification.message }}</p>
+              <span class="inline-block mt-2 text-xs text-slate-400">{{ formatDate(notification.createdAt) }}</span>
+            </div>
+
+            <!-- Ações -->
+            <div class="flex-shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button
+                *ngIf="!notification.isRead"
+                (click)="markAsread(notification.id); $event.stopPropagation()"
+                class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                title="Marcar como lida">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+              </button>
+              <button
+                (click)="deleteNotification(notification.id, $event)"
+                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                title="Excluir">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
